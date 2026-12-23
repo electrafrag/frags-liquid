@@ -45,7 +45,7 @@ Debug APKs:
 
 ## GitHub Releases
 
-Pushing a version tag such as `v0.1.0` runs the release workflow. It builds both apps and attaches:
+To test a build immediately, open **Actions → Build and publish APKs → Run workflow**. The workflow uploads both APKs as a downloadable artifact. To publish a versioned release, push a version tag such as `v0.1.0`; the same workflow builds both apps and attaches:
 - `Frags-Liquid-Widgets.apk`
 - `Frags-Liquid-Icons.apk`
 
