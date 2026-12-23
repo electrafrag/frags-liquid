@@ -10,4 +10,5 @@ dependencies {
  implementation("androidx.compose.ui:ui")
  implementation("androidx.compose.ui:ui-graphics")
  implementation("androidx.compose.foundation:foundation")
+ implementation("androidx.annotation:annotation:1.9.1")
 }
