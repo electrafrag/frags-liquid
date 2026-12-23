@@ -7,6 +7,8 @@ import android.graphics.Paint
 import android.graphics.LinearGradient
 import android.graphics.Shader
 import android.os.Build
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -56,6 +58,12 @@ class MainActivity : ComponentActivity() {
    }
    Text("Opacity ${(opacity*100).toInt()}%", color=Color.White)
    Slider(value=opacity, onValueChange={opacity=it}, valueRange=.06f.. .55f)
+   Button(onClick = {
+    getSharedPreferences("frags_widget", MODE_PRIVATE).edit()
+     .putInt("tint", android.graphics.Color.rgb((tint.red*255).toInt(), (tint.green*255).toInt(), (tint.blue*255).toInt()))
+     .putInt("opacity", (opacity*255).toInt()).apply()
+    lifecycleScope.launch { FragsClockWidget().updateAll(this@MainActivity) }
+   }, modifier = Modifier.fillMaxWidth()) { Text("Apply style to home-screen widget") }
    Text("WIDGET TYPES", color=Color.White, letterSpacing=2.sp)
    LazyVerticalGrid(columns=GridCells.Fixed(2), horizontalArrangement=Arrangement.spacedBy(10.dp), verticalArrangement=Arrangement.spacedBy(10.dp)) {
     items(types) { type -> Surface(color=Color(0x332E9DFF), shape=androidx.compose.foundation.shape.RoundedCornerShape(16.dp), modifier=Modifier.fillMaxWidth().height(60.dp)) { Box(contentAlignment=Alignment.CenterStart, modifier=Modifier.padding(14.dp)) { Text(type, color=Color.White) } } }
