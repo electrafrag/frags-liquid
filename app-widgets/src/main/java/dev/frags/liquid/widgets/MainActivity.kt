@@ -1,6 +1,12 @@
 package dev.frags.liquid.widgets
 
 import android.os.Bundle
+import android.graphics.Bitmap
+import android.graphics.Canvas as AndroidCanvas
+import android.graphics.Paint
+import android.graphics.LinearGradient
+import android.graphics.Shader
+import android.os.Build
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -10,6 +16,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import dev.frags.liquid.core.LiquidGlassPreview
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -21,6 +28,7 @@ class MainActivity : ComponentActivity() {
  override fun onCreate(savedInstanceState: Bundle?) { super.onCreate(savedInstanceState); setContent { Studio() } }
 }
 @Composable private fun Studio() {
+ val backdrop = remember { demoBackdrop() }
  var tint by remember { mutableStateOf(Color(0xFF75C9FF)) }
  var opacity by remember { mutableFloatStateOf(.22f) }
  val types = listOf("Clock", "Date", "Battery", "Media", "Photo", "Text", "Weather")
@@ -30,10 +38,14 @@ class MainActivity : ComponentActivity() {
    Text("Widget studio", color=Color.White, style=MaterialTheme.typography.headlineMedium)
    Text("Curved refraction preview requires a supplied backdrop image.", color=Color(0xFFA8BED5))
    Spacer(Modifier.height(20.dp))
-   Box(Modifier.fillMaxWidth().height(150.dp).background(tint.copy(alpha=opacity), androidx.compose.foundation.shape.RoundedCornerShape(28.dp)).padding(18.dp)) {
-    Column(Modifier.align(Alignment.CenterStart)) {
-     Text("09:41", color=Color.White, fontSize=44.sp)
-     Text("LIQUID MATERIAL", color=Color.White.copy(alpha=.8f), letterSpacing=2.sp)
+   if (Build.VERSION.SDK_INT >= 33) {
+    LiquidGlassPreview(backdrop, Modifier.fillMaxWidth().height(150.dp))
+   } else {
+    Box(Modifier.fillMaxWidth().height(150.dp).background(tint.copy(alpha=opacity), androidx.compose.foundation.shape.RoundedCornerShape(28.dp)).padding(18.dp)) {
+     Column(Modifier.align(Alignment.CenterStart)) {
+      Text("09:41", color=Color.White, fontSize=44.sp)
+      Text("COMPATIBILITY MATERIAL", color=Color.White.copy(alpha=.8f), letterSpacing=2.sp)
+     }
     }
    }
    Text("Tint", color=Color.White)
@@ -50,4 +62,17 @@ class MainActivity : ComponentActivity() {
    }
   }
  }
+}
+
+private fun demoBackdrop(): Bitmap {
+ val bitmap = Bitmap.createBitmap(900, 420, Bitmap.Config.ARGB_8888)
+ val canvas = AndroidCanvas(bitmap)
+ val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+ paint.shader = LinearGradient(0f, 0f, 900f, 420f, intArrayOf(0xFF09203F.toInt(),0xFF537895.toInt(),0xFF2B5876.toInt(),0xFF4E4376.toInt()), null, Shader.TileMode.CLAMP)
+ canvas.drawRect(0f,0f,900f,420f,paint)
+ paint.shader = null
+ paint.color = 0xFF69D2E7.toInt(); canvas.drawCircle(180f,150f,110f,paint)
+ paint.color = 0xFFB36AE2.toInt(); canvas.drawCircle(650f,250f,160f,paint)
+ paint.color = 0xFFFFC371.toInt(); canvas.drawCircle(470f,80f,70f,paint)
+ return bitmap
 }
