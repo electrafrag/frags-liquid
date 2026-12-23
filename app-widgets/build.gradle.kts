@@ -13,4 +13,5 @@ dependencies {
  implementation("androidx.compose.ui:ui")
  implementation("androidx.compose.foundation:foundation")
  implementation("androidx.glance:glance-appwidget:1.1.1")
+ implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
 }
