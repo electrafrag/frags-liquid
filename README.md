@@ -1,27 +1,56 @@
 # Frags Liquid
 
-Two separate Android apps in one repository: **Frags Liquid Widgets** and **Frags Liquid Icons**, sharing `liquid-core`.
+Frags Liquid is a two-app Android customization project:
 
-## Visual target: real liquid glass, not a grey gradient
+- **Frags Liquid Widgets** — home-screen widgets and a live customization studio.
+- **Frags Liquid Icons** — a separate third-party icon-pack app with ADW/Nova-compatible resources.
 
-The intended material is a refractive lens over a real backdrop: curved/distorted backdrop sampling, directional specular highlights on the perimeter, a thin inner rim, and editable tint/opacity. A flat translucent rectangle or grey gradient does not meet the design requirement.
+Shared rendering code is in `liquid-core`.
 
-**Important Android platform constraint:** a regular launcher widget cannot freely sample arbitrary pixels behind itself. Full live backdrop refraction can be delivered in the in-app editor where the app owns the backdrop, but launcher-hosted widgets need a host-supported snapshot/backdrop mechanism. The widget app must label any fallback honestly rather than pretend a tint is refraction.
+## Visual requirement: actual liquid glass
+
+The studio preview uses an Android 13+ AGSL RuntimeShader over a supplied bitmap backdrop. It bends backdrop sample coordinates to create a curved lens/refraction effect and adds a directional specular highlight plus an inner edge rim. Tint and opacity controls feed into the shader. This is intentionally different from placing a grey gradient over a card.
+
+**Android launcher limitation:** normal home-screen widgets do not have unrestricted access to the pixels behind them. The editor preview demonstrates real bitmap-backed refraction; a launcher widget can only show true live background refraction if the launcher/host supplies a backdrop image or snapshot. The current Glance home widget is a compatibility-style glass panel, not falsely described as live refraction.
 
 ## Apps
 
-- `app-widgets`: widget studio and home-screen widget provider.
-- `app-icons`: separate icon-pack companion and preview.
-- `liquid-core`: shared rendering primitives.
+- `app-widgets`: widget editor, preview, and a Glance home-screen clock widget.
+- `app-icons`: separate icon pack app, icon gallery, `res/xml/appfilter.xml`, `drawable.xml`, and original vector icon artwork.
+- `liquid-core`: AGSL liquid-glass shader and renderer.
 
-## Build and releases
+## Samsung Good Lock / Theme Park
 
-JDK 17 + Android SDK 35. A tag named `v*` triggers `.github/workflows/release.yml`, which builds both APKs and attaches them to a GitHub Release. A release only exists after a successful workflow run.
+The icon app declares standard third-party icon-pack discovery actions and provides ADW-format `appfilter.xml` mappings. Samsung documents third-party icon-pack use in Theme Park, and Theme Park guides show selecting a pack installed from the Play Store.
 
-## Samsung Theme Park
+On a Galaxy phone:
+1. Install **Frags Liquid Icons**.
+2. Open **Good Lock → Theme Park → Icon → Create New**.
+3. Tap **Iconpack** and select the installed Frags Liquid pack if it appears in the third-party pack list.
+4. Save the icon theme, then apply it.
 
-The icon app is separate, but a normal Android icon-pack APK is not automatically a Samsung Theme Park import package. Theme Park import/export compatibility must be implemented and validated against the target One UI/Theme Park version before claiming this app can be loaded there.
+Theme Park's exact pack discovery can vary by One UI/Theme Park release. This repo has not yet been verified on a physical Samsung device, so the first release must be treated as a compatibility test until confirmed.
 
-## Status
+## Build
 
-Initial source scaffold. Not yet a validated installable release. Rendering and Theme Park integration require real-device testing.
+Requirements: JDK 17, Android SDK 35, Gradle 8.11.1.
+
+```bash
+gradle :app-widgets:assembleDebug :app-icons:assembleDebug
+```
+
+Debug APKs:
+- `app-widgets/build/outputs/apk/debug/app-widgets-debug.apk`
+- `app-icons/build/outputs/apk/debug/app-icons-debug.apk`
+
+## GitHub Releases
+
+Pushing a version tag such as `v0.1.0` runs the release workflow. It builds both apps and attaches:
+- `Frags-Liquid-Widgets.apk`
+- `Frags-Liquid-Icons.apk`
+
+The workflow also runs a build validation on pushes to `main`. No release should be considered available until its workflow succeeds.
+
+## Current development status
+
+Initial implementation is in progress. The AGSL preview, two app modules, icon-pack resource structure, and CI release workflow are committed. Build validation and physical Samsung Theme Park testing are still outstanding.
