@@ -9,10 +9,11 @@ import android.graphics.Paint
 import android.graphics.LinearGradient
 import android.graphics.Shader
 import android.os.Build
-import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.glance.appwidget.updateAll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -34,6 +35,7 @@ class MainActivity : ComponentActivity() {
 }
 @Composable private fun Studio() {
  val context = LocalContext.current
+ val scope = rememberCoroutineScope()
  val backdrop = remember { demoBackdrop(context) }
  var tint by remember { mutableStateOf(Color(0xFF75C9FF)) }
  var opacity by remember { mutableFloatStateOf(.22f) }
@@ -69,10 +71,10 @@ class MainActivity : ComponentActivity() {
    Text("Corner radius  ${radius.toInt()} dp", color=Color.White)
    Slider(value=radius, onValueChange={radius=it}, valueRange=12f..48f)
    Button(onClick = {
-    getSharedPreferences("frags_widget", MODE_PRIVATE).edit()
+    context.getSharedPreferences("frags_widget", Context.MODE_PRIVATE).edit()
      .putInt("tint", android.graphics.Color.rgb((tint.red*255).toInt(), (tint.green*255).toInt(), (tint.blue*255).toInt()))
      .putInt("opacity", (opacity*255).toInt()).apply()
-    lifecycleScope.launch { FragsClockWidget().updateAll(this@MainActivity) }
+    scope.launch { FragsClockWidget().updateAll(context) }
    }, modifier = Modifier.fillMaxWidth()) { Text("Apply tint + opacity to home-screen widget") }
    Text("MORE WIDGET TYPES — IN DEVELOPMENT", color=Color.White, letterSpacing=1.sp, fontSize=11.sp)
    LazyVerticalGrid(columns=GridCells.Fixed(2), horizontalArrangement=Arrangement.spacedBy(10.dp), verticalArrangement=Arrangement.spacedBy(10.dp)) {
