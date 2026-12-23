@@ -15,10 +15,11 @@ jobs:
           distribution: temurin
           java-version: "17"
       - uses: android-actions/setup-android@v3
-      - uses: gradle/gradle-build-action@v3
+      - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.11.1"
-          arguments: :app-widgets:assembleDebug :app-icons:assembleDebug
+      - name: Build both apps
+        run: gradle :app-widgets:assembleDebug :app-icons:assembleDebug
       - name: Stage APKs
         run: |
           mkdir -p release
