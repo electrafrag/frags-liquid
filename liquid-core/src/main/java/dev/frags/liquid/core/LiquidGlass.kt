@@ -60,13 +60,13 @@ fun createLiquidGlassShader(backdrop: Bitmap, width: Float, height: Float, stren
  * captured or rendered by the owning app. Launcher widget APIs do not expose this.
  */
 @Composable
-fun LiquidGlassPreview(backdrop: Bitmap, modifier: Modifier = Modifier, strength: Float = 1f, tint: Color = Color(0x1F75C9FF)) {
+fun LiquidGlassPreview(backdrop: Bitmap, modifier: Modifier = Modifier, strength: Float = 1f, tint: Color = Color(0x1F75C9FF), cornerRadiusDp: Float = 30f) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         Canvas(modifier = modifier) {
             drawIntoCanvas { canvas ->
                 val shader = createLiquidGlassShader(backdrop, size.width, size.height, strength, tint)
                 val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { this.shader = shader }
-                canvas.nativeCanvas.drawRoundRect(0f, 0f, size.width, size.height, 30.dp.toPx(), 30.dp.toPx(), paint)
+                canvas.nativeCanvas.drawRoundRect(0f, 0f, size.width, size.height, cornerRadiusDp.dp.toPx(), cornerRadiusDp.dp.toPx(), paint)
             }
         }
     } else {
