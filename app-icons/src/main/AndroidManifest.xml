@@ -5,6 +5,7 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <meta-data android:name="com.novalauncher.THEME" android:resource="@xml/appfilter"/>
             <!-- ADW-compatible icon pack discovery; also used by a number of launchers and pack pickers. -->
             <intent-filter>
                 <action android:name="org.adw.launcher.THEMES"/>
