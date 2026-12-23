@@ -33,6 +33,7 @@ class MainActivity : ComponentActivity() {
  val backdrop = remember { demoBackdrop() }
  var tint by remember { mutableStateOf(Color(0xFF75C9FF)) }
  var opacity by remember { mutableFloatStateOf(.22f) }
+ var lensStrength by remember { mutableFloatStateOf(1f) }
  val types = listOf("Clock", "Date", "Battery", "Media", "Photo", "Text", "Weather")
  MaterialTheme(colorScheme = darkColorScheme()) {
   Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF07111F), Color(0xFF101A2B)))).padding(20.dp)) {
@@ -41,7 +42,7 @@ class MainActivity : ComponentActivity() {
    Text("Curved refraction preview requires a supplied backdrop image.", color=Color(0xFFA8BED5))
    Spacer(Modifier.height(20.dp))
    if (Build.VERSION.SDK_INT >= 33) {
-    LiquidGlassPreview(backdrop, Modifier.fillMaxWidth().height(150.dp), tint = tint.copy(alpha = opacity))
+    LiquidGlassPreview(backdrop, Modifier.fillMaxWidth().height(150.dp), strength = lensStrength, tint = tint.copy(alpha = opacity))
    } else {
     Box(Modifier.fillMaxWidth().height(150.dp).background(tint.copy(alpha=opacity), androidx.compose.foundation.shape.RoundedCornerShape(28.dp)).padding(18.dp)) {
      Column(Modifier.align(Alignment.CenterStart)) {
@@ -58,6 +59,8 @@ class MainActivity : ComponentActivity() {
    }
    Text("Opacity ${(opacity*100).toInt()}%", color=Color.White)
    Slider(value=opacity, onValueChange={opacity=it}, valueRange=.06f.. .55f)
+   Text("Lens refraction  ${(lensStrength*100).toInt()}%", color=Color.White)
+   Slider(value=lensStrength, onValueChange={lensStrength=it}, valueRange=.35f..2.2f)
    Button(onClick = {
     getSharedPreferences("frags_widget", MODE_PRIVATE).edit()
      .putInt("tint", android.graphics.Color.rgb((tint.red*255).toInt(), (tint.green*255).toInt(), (tint.blue*255).toInt()))
