@@ -15,9 +15,9 @@ import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import androidx.glance.unit.dp
 import androidx.glance.unit.sp
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.format.DateTimeFormatter
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class FragsWidgetReceiver : GlanceAppWidgetReceiver() {
  override val glanceAppWidget: GlanceAppWidget = FragsClockWidget()
@@ -28,8 +28,8 @@ class FragsClockWidget : GlanceAppWidget() {
   val tint = prefs.getInt("tint", android.graphics.Color.rgb(45, 140, 220))
   val opacity = prefs.getInt("opacity", 215).coerceIn(25, 255)
   val surface = android.graphics.Color.argb(opacity, android.graphics.Color.red(tint), android.graphics.Color.green(tint), android.graphics.Color.blue(tint))
-  val time = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm"))
-  val date = LocalDate.now().format(DateTimeFormatter.ofPattern("EEE, d MMM"))
+  val time = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
+  val date = SimpleDateFormat("EEE, d MMM", Locale.getDefault()).format(Date())
   provideContent {
    Box(GlanceModifier.fillMaxSize().background(ColorProvider(surface)).padding(16.dp)) {
     Column {
