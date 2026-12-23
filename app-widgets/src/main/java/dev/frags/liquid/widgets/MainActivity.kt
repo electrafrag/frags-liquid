@@ -85,8 +85,8 @@ class MainActivity : ComponentActivity() {
 private fun demoBackdrop(context: Context): Bitmap {
  try {
   val wallpaper = WallpaperManager.getInstance(context).drawable
-  val width = wallpaper.intrinsicWidth.coerceAtLeast(1)
-  val height = wallpaper.intrinsicHeight.coerceAtLeast(1)
+  val width = 900
+  val height = 420
   val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
   wallpaper.setBounds(0, 0, width, height)
   wallpaper.draw(AndroidCanvas(bitmap))
