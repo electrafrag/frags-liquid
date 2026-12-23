@@ -1,6 +1,8 @@
 package dev.frags.liquid.widgets
 
 import android.os.Bundle
+import android.content.Context
+import android.app.WallpaperManager
 import android.graphics.Bitmap
 import android.graphics.Canvas as AndroidCanvas
 import android.graphics.Paint
@@ -18,6 +20,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalContext
 import dev.frags.liquid.core.LiquidGlassPreview
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,7 +33,8 @@ class MainActivity : ComponentActivity() {
  override fun onCreate(savedInstanceState: Bundle?) { super.onCreate(savedInstanceState); setContent { Studio() } }
 }
 @Composable private fun Studio() {
- val backdrop = remember { demoBackdrop() }
+ val context = LocalContext.current
+ val backdrop = remember { demoBackdrop(context) }
  var tint by remember { mutableStateOf(Color(0xFF75C9FF)) }
  var opacity by remember { mutableFloatStateOf(.22f) }
  var lensStrength by remember { mutableFloatStateOf(1f) }
@@ -78,7 +82,16 @@ class MainActivity : ComponentActivity() {
  }
 }
 
-private fun demoBackdrop(): Bitmap {
+private fun demoBackdrop(context: Context): Bitmap {
+ try {
+  val wallpaper = WallpaperManager.getInstance(context).drawable
+  val width = wallpaper.intrinsicWidth.coerceAtLeast(1)
+  val height = wallpaper.intrinsicHeight.coerceAtLeast(1)
+  val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+  wallpaper.setBounds(0, 0, width, height)
+  wallpaper.draw(AndroidCanvas(bitmap))
+  return bitmap
+ } catch (_: Exception) { /* Synthetic backdrop fallback when wallpaper access is unavailable. */ }
  val bitmap = Bitmap.createBitmap(900, 420, Bitmap.Config.ARGB_8888)
  val canvas = AndroidCanvas(bitmap)
  val paint = Paint(Paint.ANTI_ALIAS_FLAG)
