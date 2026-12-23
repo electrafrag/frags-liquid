@@ -2,6 +2,7 @@ package dev.frags.liquid.core
 
 import android.graphics.Bitmap
 import android.graphics.BitmapShader
+import android.graphics.Matrix
 import android.graphics.RuntimeShader
 import android.graphics.Shader
 import android.os.Build
@@ -46,12 +47,14 @@ half4 main(float2 p) {
 """
 
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-fun createLiquidGlassShader(backdrop: Bitmap, width: Float, height: Float, strength: Float = 1f): RuntimeShader {
+fun createLiquidGlassShader(backdrop: Bitmap, width: Float, height: Float, strength: Float = 1f, tint: Color = Color(0x1F75C9FF)): RuntimeShader {
     val shader = RuntimeShader(GLASS_SHADER)
-    shader.setInputShader("backdrop", BitmapShader(backdrop, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP))
+    val imageShader = BitmapShader(backdrop, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
+    imageShader.setLocalMatrix(Matrix().apply { setScale(backdrop.width / width, backdrop.height / height) })
+    shader.setInputShader("backdrop", imageShader)
     shader.setFloatUniform("size", width, height)
     shader.setFloatUniform("strength", strength)
-    shader.setFloatUniform("tint", 0.20f, 0.55f, 0.95f, 0.12f)
+    shader.setFloatUniform("tint", tint.red, tint.green, tint.blue, tint.alpha)
     return shader
 }
 
@@ -60,11 +63,11 @@ fun createLiquidGlassShader(backdrop: Bitmap, width: Float, height: Float, stren
  * captured or rendered by the owning app. Launcher widget APIs do not expose this.
  */
 @Composable
-fun LiquidGlassPreview(backdrop: Bitmap, modifier: Modifier = Modifier, strength: Float = 1f) {
+fun LiquidGlassPreview(backdrop: Bitmap, modifier: Modifier = Modifier, strength: Float = 1f, tint: Color = Color(0x1F75C9FF)) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         Canvas(modifier = modifier) {
             drawIntoCanvas { canvas ->
-                val shader = createLiquidGlassShader(backdrop, size.width, size.height, strength)
+                val shader = createLiquidGlassShader(backdrop, size.width, size.height, strength, tint)
                 val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { this.shader = shader }
                 canvas.nativeCanvas.drawRoundRect(0f, 0f, size.width, size.height, 30.dp.toPx(), 30.dp.toPx(), paint)
             }
