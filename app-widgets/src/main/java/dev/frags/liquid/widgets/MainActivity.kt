@@ -39,7 +39,7 @@ class MainActivity : ComponentActivity() {
    Text("Curved refraction preview requires a supplied backdrop image.", color=Color(0xFFA8BED5))
    Spacer(Modifier.height(20.dp))
    if (Build.VERSION.SDK_INT >= 33) {
-    LiquidGlassPreview(backdrop, Modifier.fillMaxWidth().height(150.dp))
+    LiquidGlassPreview(backdrop, Modifier.fillMaxWidth().height(150.dp), tint = tint.copy(alpha = opacity))
    } else {
     Box(Modifier.fillMaxWidth().height(150.dp).background(tint.copy(alpha=opacity), androidx.compose.foundation.shape.RoundedCornerShape(28.dp)).padding(18.dp)) {
      Column(Modifier.align(Alignment.CenterStart)) {
