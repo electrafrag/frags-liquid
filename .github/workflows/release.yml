@@ -26,6 +26,12 @@ jobs:
           mkdir -p release
           cp app-widgets/build/outputs/apk/debug/app-widgets-debug.apk release/Frags-Liquid-Widgets.apk
           cp app-icons/build/outputs/apk/debug/app-icons-debug.apk release/Frags-Liquid-Icons.apk
+      - name: Upload APK build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: frags-liquid-apks
+          path: release/*.apk
+          if-no-files-found: error
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
