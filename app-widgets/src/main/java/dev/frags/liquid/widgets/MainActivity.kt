@@ -44,7 +44,7 @@ class MainActivity : ComponentActivity() {
   Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF07111F), Color(0xFF101A2B)))).padding(20.dp)) {
    Text("FRAGS LIQUID", color=Color.White, fontSize=12.sp, letterSpacing=3.sp)
    Text("Widget studio", color=Color.White, style=MaterialTheme.typography.headlineMedium)
-   Text("Curved refraction preview requires a supplied backdrop image.", color=Color(0xFFA8BED5))
+   Text("Your wallpaper, refracted through a curved glass lens.", color=Color(0xFFA8BED5))
    Spacer(Modifier.height(20.dp))
    if (Build.VERSION.SDK_INT >= 33) {
     LiquidGlassPreview(backdrop, Modifier.fillMaxWidth().height(150.dp), strength = lensStrength, tint = tint.copy(alpha = opacity), cornerRadiusDp = radius)
@@ -73,8 +73,8 @@ class MainActivity : ComponentActivity() {
      .putInt("tint", android.graphics.Color.rgb((tint.red*255).toInt(), (tint.green*255).toInt(), (tint.blue*255).toInt()))
      .putInt("opacity", (opacity*255).toInt()).apply()
     lifecycleScope.launch { FragsClockWidget().updateAll(this@MainActivity) }
-   }, modifier = Modifier.fillMaxWidth()) { Text("Apply style to home-screen widget") }
-   Text("WIDGET TYPES", color=Color.White, letterSpacing=2.sp)
+   }, modifier = Modifier.fillMaxWidth()) { Text("Apply tint + opacity to home-screen widget") }
+   Text("MORE WIDGET TYPES — IN DEVELOPMENT", color=Color.White, letterSpacing=1.sp, fontSize=11.sp)
    LazyVerticalGrid(columns=GridCells.Fixed(2), horizontalArrangement=Arrangement.spacedBy(10.dp), verticalArrangement=Arrangement.spacedBy(10.dp)) {
     items(types) { type -> Surface(color=Color(0x332E9DFF), shape=androidx.compose.foundation.shape.RoundedCornerShape(16.dp), modifier=Modifier.fillMaxWidth().height(60.dp)) { Box(contentAlignment=Alignment.CenterStart, modifier=Modifier.padding(14.dp)) { Text(type, color=Color.White) } } }
    }
@@ -84,7 +84,7 @@ class MainActivity : ComponentActivity() {
 
 private fun demoBackdrop(context: Context): Bitmap {
  try {
-  val wallpaper = WallpaperManager.getInstance(context).drawable
+  val wallpaper = WallpaperManager.getInstance(context).drawable ?: throw IllegalStateException("Wallpaper unavailable")
   val width = 900
   val height = 420
   val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
